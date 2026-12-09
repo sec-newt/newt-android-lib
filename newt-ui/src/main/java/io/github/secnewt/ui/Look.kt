@@ -86,16 +86,33 @@ object NewtFamilyLook {
     const val PERMISSION = "$NEWT_HOME.permission.READ_LOOK"
     const val AUTHORITY = "$NEWT_HOME.look"
     const val COLUMN = "look"
+
+    /** The column with Newt Home's colors: a [NewtPalette] name. Older Newt Homes don't have it. */
+    const val PALETTE_COLUMN = "palette"
     val URI: Uri by lazy { Uri.parse("content://$AUTHORITY/look") }
 
     /** Newt Home's look, or null when Newt Home isn't installed or isn't sharing it. */
     fun read(context: Context): NewtLook? {
+        val name = column(context, COLUMN) ?: return null
+        return NewtLook.entries.firstOrNull { it.name == name }
+    }
+
+    /**
+     * Newt Home's colors (`ice on` / `ice off`), or null when Newt Home isn't installed, isn't
+     * sharing, or is too old to say.
+     */
+    fun readPalette(context: Context): NewtPalette? {
+        val name = column(context, PALETTE_COLUMN) ?: return null
+        return NewtPalette.entries.firstOrNull { it.name == name }
+    }
+
+    private fun column(context: Context, column: String): String? {
         if (context.checkSelfPermission(PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
         return try {
             context.contentResolver.query(URI, null, null, null, null)?.use { c ->
                 if (!c.moveToFirst()) return null
-                val name = c.getString(c.getColumnIndexOrThrow(COLUMN))
-                NewtLook.entries.firstOrNull { it.name == name }
+                val index = c.getColumnIndex(column)
+                if (index < 0) null else c.getString(index)
             }
         } catch (e: RuntimeException) {
             null
@@ -108,13 +125,25 @@ object NewtFamilyLook {
  * Newt Home isn't there, so apps look as they always have.
  */
 @Composable
-fun rememberFamilyLook(): NewtLook {
+fun rememberFamilyLook(): NewtLook = rememberFromNewtHome { NewtFamilyLook.read(it) ?: NewtLook.CLEAN }
+
+/**
+ * Newt Home's colors, kept up to date while shown. Tokyo Night when Newt Home isn't there or
+ * the app can't read its look, so apps look as they always have. [NewtTheme] uses this by
+ * itself; an app only needs the permission and `<queries>` lines in [NewtFamilyLook].
+ */
+@Composable
+fun rememberFamilyPalette(): NewtPalette = rememberFromNewtHome { NewtFamilyLook.readPalette(it) ?: NewtPalette.TOKYO }
+
+/** [read] now, and again whenever Newt Home says its look changed. */
+@Composable
+private fun <T> rememberFromNewtHome(read: (Context) -> T): T {
     val context = LocalContext.current
-    var look by remember { mutableStateOf(NewtFamilyLook.read(context) ?: NewtLook.CLEAN) }
+    var look by remember { mutableStateOf(read(context)) }
     DisposableEffect(context) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
-                look = NewtFamilyLook.read(context) ?: NewtLook.CLEAN
+                look = read(context)
             }
         }
         val watching = try {
@@ -163,7 +192,11 @@ fun newtContainerColor(): Color = if (terminalLook()) Color.Transparent else Mat
 /** The terminal's green `~$` prompt (also "good"), at 7:1 or better. */
 object NewtTerminal {
     @Composable
-    fun prompt(): Color = if (MaterialTheme.colorScheme.background.lightness() < 0.5f) Color(0xFF9ECE6A) else Color(0xFF2D5A0A)
+    fun prompt(): Color = when {
+        blackIce() -> NewtIceColors.green
+        MaterialTheme.colorScheme.background.lightness() < 0.5f -> Color(0xFF9ECE6A)
+        else -> Color(0xFF2D5A0A)
+    }
 }
 
 /**

@@ -15,6 +15,11 @@ text, high contrast, big touch targets, and words next to icons.
   Tokyo Night Day in light mode. Every text color is at least **7:1** contrast
   against its background. Accents: blue `#85ABF8`, purple `#BB9AF7`, cyan
   `#7DCFFF`, green `#9ECE6A` (call/go), red `#FF7A93` (end/danger).
+- **Black ICE (dark mode, optional):** the desktop's neon theme, switched in Newt Home with
+  `ice on` and followed by every Newt app. Cyan `#00F0FF` leads; purple `#CB9BFF`, electric
+  blue `#74ADFF`, acid green `#39FF5A` (call/go), amber `#FFB340` (warnings), red `#FF8494`
+  (end/danger) on `#05070C`. The same 7:1 rule holds. Outlines are a calm steel-to-teal,
+  and **one thing per screen** (what you came for) gets the full neon outline.
 - **Outlines:** one thin blue-to-purple gradient outline style for cards,
   buttons and keys. Colors that mean something (a contact's color, green
   Call, red missed or end) keep their own color.

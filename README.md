@@ -8,7 +8,7 @@ screenshot and accessibility tests run before anything merges.
 
 | Module | What's in it | How an app adds it |
 |---|---|---|
-| `newt-ui` | `NewtTheme`, `NewtFonts` (the three bundled fonts), headers, section headings, card titles, `neonOutline()`, `neonFieldColors()`; the UI refresh pieces: `NewtSettingsCard` and its rows (`NewtSwitchRow` with ON/OFF, `NewtValueRow`, `NewtLockedRow`), `NewtChoice`, `NewtPickList`, `NewtStateChip`, `NewtSummary`, `newtStripe`, `NewtButton`/`NewtPrimaryButton`, `NewtActionGrid`, `NewtSteps`, `NewtInfo`, `NewtRuleHeading` | `implementation("io.github.secnewt:newt-ui:1.0.0")` |
+| `newt-ui` | `NewtTheme`, `NewtFonts` (the three bundled fonts), headers, section headings, card titles, `neonOutline()`, `litOutline()`, `neonFieldColors()`, the Black ICE palette (`NewtPalette`, see below); the UI refresh pieces: `NewtSettingsCard` and its rows (`NewtSwitchRow` with ON/OFF, `NewtValueRow`, `NewtLockedRow`), `NewtChoice`, `NewtPickList`, `NewtStateChip`, `NewtSummary`, `newtStripe`, `NewtButton`/`NewtPrimaryButton`, `NewtActionGrid`, `NewtSteps`, `NewtInfo`, `NewtRuleHeading` | `implementation("io.github.secnewt:newt-ui:1.0.0")` |
 | `newt-test` | `newtScreenshot(...)`: a screenshot in the Newt theme plus accessibility checks, for screen tests. Since 2.0.0 it also fails any text under 16sp, including text hidden from screen readers (pass `minTextSp = null` to skip that for one test; `assertTextAtLeast(16f)` runs the check on its own). Text drawn as a picture isn't checked | `testImplementation("io.github.secnewt:newt-test:1.0.0")` |
 
 The rules behind the look are in [NEWT_STYLE.md](NEWT_STYLE.md). Every shared piece is
@@ -42,6 +42,28 @@ dependencyResolutionManagement {
 
 `exclusiveContent` means Newt packages come only from here, and nothing else is ever
 looked up here, so a look-alike package elsewhere can't sneak in.
+
+## Black ICE (since 2.1.0)
+
+A second set of dark colors: the desktop's neon theme. Newt Home switches it with `ice on` /
+`ice off` and shares the choice; `NewtTheme` follows it by itself, so an app that already
+reads Newt Home's look needs nothing but this version. An app that doesn't yet adds two
+things to its manifest (the same ones the terminal look needs):
+
+```xml
+<uses-permission android:name="io.github.secnewt.home.permission.READ_LOOK" />
+<queries><provider android:authorities="io.github.secnewt.home.look" /></queries>
+```
+
+Without them, or without Newt Home, an app stays in Tokyo Night. Light mode is always Tokyo
+Night Day. To pin a palette (in a screenshot test, say), pass it:
+`NewtTheme(palette = NewtPalette.BLACK_ICE) { ... }`.
+
+What changes in Black ICE: `neonOutline()` becomes a calm steel-to-teal, and `litOutline()`
+is the full neon border for the **one** thing a screen is about (the caller, the next event,
+the next turn). In Tokyo Night the two are the same, so using `litOutline()` there changes
+nothing. An app's own hard-coded colors don't change; check them against
+`NewtIce.surfaceContainerLow` if they carry text.
 
 ## Moving to 2.0.0
 

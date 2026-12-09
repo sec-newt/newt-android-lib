@@ -6,6 +6,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -73,6 +76,82 @@ val NewtNight = darkColorScheme(
     error = Color(0xFFFF7A93),
     onError = Color(0xFF1F0610),
 )
+
+/**
+ * Black ICE: the desktop's neon theme, for dark mode ([NewtPalette.BLACK_ICE]). Cyan leads,
+ * purple and electric blue follow. Every text color keeps 7:1 on the background and on lifted
+ * cards (PaletteTest checks each one), which is why the purple, blue and red are a little
+ * brighter than the desktop's: there they only ever sit on the background.
+ */
+val NewtIce = darkColorScheme(
+    primary = Color(0xFF00F0FF),
+    onPrimary = Color(0xFF03121A),
+    primaryContainer = Color(0xFF0B3A4A),
+    onPrimaryContainer = Color(0xFFD6FBFF),
+    secondary = Color(0xFFCB9BFF),
+    onSecondary = Color(0xFF14091F),
+    secondaryContainer = Color(0xFF2F2452),
+    onSecondaryContainer = Color(0xFFEFE4FF),
+    tertiary = Color(0xFF74ADFF),
+    onTertiary = Color(0xFF041520),
+    background = Color(0xFF05070C),
+    onBackground = Color(0xFFE6F7FF),
+    surface = Color(0xFF05070C),
+    onSurface = Color(0xFFE6F7FF),
+    surfaceVariant = Color(0xFF131B2B),
+    onSurfaceVariant = Color(0xFFA9BBD3),
+    surfaceContainerLowest = Color(0xFF05070C),
+    surfaceContainerLow = Color(0xFF0C111C),
+    surfaceContainer = Color(0xFF0F1522),
+    surfaceContainerHigh = Color(0xFF131B2B),
+    surfaceContainerHighest = Color(0xFF182236),
+    outline = Color(0xFF5F7391),
+    outlineVariant = Color(0xFF4566A8),
+    error = Color(0xFFFF8494),
+    onError = Color(0xFF1F0610),
+)
+
+/**
+ * Black ICE's colors that Material has no slot for. Outlines aren't text, so they're held to
+ * 3:1, not 7:1: [calm] is the steel-to-teal on everything, [lit] the desktop's neon border,
+ * kept for the one thing a screen is about (see [litOutline]).
+ */
+object NewtIceColors {
+    val calm = listOf(Color(0xFF4A6FB5), Color(0xFF1F8F9E))
+    val lit = listOf(Color(0xFF39FF5A), Color(0xFF00F0FF), Color(0xFF5B9DFF), Color(0xFFA855FF), Color(0xFFFF2BD6))
+
+    /** Acid green: the prompt, and "go" or "good". */
+    val green = Color(0xFF39FF5A)
+
+    /** Amber: warnings and "getting low". */
+    val amber = Color(0xFFFFB340)
+}
+
+/** Which colors the dark theme uses. Light mode is always Tokyo Night Day. */
+enum class NewtPalette {
+    /** Tokyo Night on true black: what Newt apps have always worn. */
+    TOKYO,
+
+    /** The desktop's Black ICE: neon cyan and green on near-black. */
+    BLACK_ICE,
+    ;
+
+    companion object {
+        /** A saved or shared name back to a palette; anything unknown is Tokyo Night. */
+        fun named(name: String?): NewtPalette = entries.firstOrNull { it.name == name } ?: TOKYO
+    }
+}
+
+/**
+ * The palette showing right now: [NewtPalette.BLACK_ICE] only when it's chosen and the phone
+ * is in dark mode. Set by [NewtTheme].
+ */
+val LocalNewtPalette = staticCompositionLocalOf { NewtPalette.TOKYO }
+
+/** Whether Black ICE is showing. */
+@Composable
+@ReadOnlyComposable
+fun blackIce(): Boolean = LocalNewtPalette.current == NewtPalette.BLACK_ICE
 
 // Tokyo Night Day, for when the phone is in light mode.
 /** The light color scheme. */
@@ -146,14 +225,27 @@ fun NewtReadingText(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = MaterialTheme.colorScheme, typography = typography, content = content)
 }
 
+/**
+ * The Newt theme. [palette] follows Newt Home's `ice on` / `ice off` by itself in apps that
+ * can read Newt Home's look (see [NewtFamilyLook]); everywhere else it's Tokyo Night. Pass
+ * one to pin it. Black ICE is dark mode only.
+ */
 @Composable
 fun NewtTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    palette: NewtPalette = rememberFamilyPalette(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) NewtNight else NewtDay,
-        typography = NewtTypography,
-        content = content,
-    )
+    val ice = darkTheme && palette == NewtPalette.BLACK_ICE
+    CompositionLocalProvider(LocalNewtPalette provides if (ice) NewtPalette.BLACK_ICE else NewtPalette.TOKYO) {
+        MaterialTheme(
+            colorScheme = when {
+                ice -> NewtIce
+                darkTheme -> NewtNight
+                else -> NewtDay
+            },
+            typography = NewtTypography,
+            content = content,
+        )
+    }
 }
