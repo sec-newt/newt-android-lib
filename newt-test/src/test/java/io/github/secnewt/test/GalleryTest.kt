@@ -56,6 +56,9 @@ import io.github.secnewt.ui.SectionLabel
 import io.github.secnewt.ui.StarOutline
 import io.github.secnewt.ui.TabHeader
 import io.github.secnewt.ui.neonFieldColors
+import io.github.secnewt.ui.NewtPalette
+import io.github.secnewt.ui.NewtTheme
+import io.github.secnewt.ui.litOutline
 import io.github.secnewt.ui.neonOutline
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Rule
@@ -101,6 +104,13 @@ class GalleryTest {
                         Text("555 0142 290", fontFamily = NewtFonts.Mono, style = MaterialTheme.typography.titleLarge)
                     }
                 }
+                // The one lit thing on a screen (the same as the card above in Tokyo Night).
+                Card(
+                    border = litOutline(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                ) {
+                    Column(Modifier.padding(16.dp)) { CardTitle("Lit card: what you came for") }
+                }
                 OutlinedButton(onClick = {}, border = neonOutline()) {
                     Icon(StarOutline, contentDescription = null)
                     Text("  Outlined button")
@@ -140,6 +150,32 @@ class GalleryTest {
             Gallery(transparent = true)
         }
     }
+
+    /** Black ICE: the same pieces in the desktop's neon palette (dark mode only). */
+    private val ice: @Composable (Boolean, @Composable () -> Unit) -> Unit =
+        { d, c -> NewtTheme(darkTheme = d, palette = NewtPalette.BLACK_ICE, content = c) }
+
+    @Test
+    fun galleryIce() = composeRule.newtScreenshot("gallery-ice", dark = true, theme = ice) { Gallery() }
+
+    @Test
+    fun galleryIce200pct() = composeRule.newtScreenshot("gallery-ice-200pct", dark = true, fontScale = 2f, theme = ice) { Gallery() }
+
+    @Test
+    fun galleryIceTerminal() = composeRule.newtScreenshot("gallery-ice-terminal", dark = true, theme = ice) { TerminalGallery() }
+
+    @Test
+    fun settingsGalleryIce() = composeRule.newtScreenshot("settings-gallery-ice", dark = true, theme = ice) { SettingsGallery() }
+
+    @Test
+    fun choicesGalleryIce() = composeRule.newtScreenshot("choices-gallery-ice", dark = true, theme = ice) { ChoicesGallery() }
+
+    @Test
+    fun actionsGalleryIce() = composeRule.newtScreenshot("actions-gallery-ice", dark = true, theme = ice) { ActionsGallery() }
+
+    /** Light mode has no Black ICE: it stays Tokyo Night Day. */
+    @Test
+    fun galleryIceLightIsTokyoDay() = composeRule.newtScreenshot("gallery-ice-light-is-tokyo-day", dark = false, theme = ice) { Gallery() }
 
     @Test
     fun galleryTerminalDark() = composeRule.newtScreenshot("gallery-terminal-dark", dark = true) { TerminalGallery() }

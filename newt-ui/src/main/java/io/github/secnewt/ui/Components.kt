@@ -82,19 +82,31 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
 
 /**
  * The one outline style used everywhere (cards, keys, outlined buttons): a thin
- * Tokyo Night blue-to-purple gradient. Colors that mean something (a contact's ring, green
- * go, red danger) keep their own color instead.
+ * Tokyo Night blue-to-purple gradient, or Black ICE's calm steel-to-teal. Colors that mean
+ * something (a contact's ring, green go, red danger) keep their own color instead.
  */
 @Composable
 fun neonOutline(width: Dp = 2.dp): BorderStroke = BorderStroke(
     width,
-    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)),
+    Brush.linearGradient(
+        if (blackIce()) NewtIceColors.calm else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
+    ),
 )
 
-/** Text fields outlined to match: purple at rest, blue while typing. */
+/**
+ * The outline for the one thing a screen is about: the caller, the next event, the next
+ * turn. In Black ICE it's the desktop's full neon border, a little thicker, so it stands
+ * out from the calm [neonOutline] on everything else; use it once a screen. In Tokyo Night
+ * it's the same as [neonOutline].
+ */
+@Composable
+fun litOutline(width: Dp = 2.dp): BorderStroke =
+    if (blackIce()) BorderStroke(width + 0.5.dp, Brush.linearGradient(NewtIceColors.lit)) else neonOutline(width)
+
+/** Text fields outlined to match: purple at rest, blue while typing (Black ICE: steel, then cyan). */
 @Composable
 fun neonFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
-    unfocusedBorderColor = MaterialTheme.colorScheme.secondary,
+    unfocusedBorderColor = if (blackIce()) NewtIceColors.calm.first() else MaterialTheme.colorScheme.secondary,
     focusedBorderColor = MaterialTheme.colorScheme.primary,
 )
 

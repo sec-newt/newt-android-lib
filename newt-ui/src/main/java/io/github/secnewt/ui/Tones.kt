@@ -14,21 +14,28 @@ enum class NewtTone { Good, Danger, Info, Neutral }
 /** The tone's color, at 7:1 or better against the background and lifted surfaces. */
 @Composable
 @ReadOnlyComposable
-fun NewtTone.color(): Color = toneColor(this, MaterialTheme.colorScheme, MaterialTheme.colorScheme.isDark())
+fun NewtTone.color(): Color = toneColor(this, MaterialTheme.colorScheme, MaterialTheme.colorScheme.isDark(), blackIce())
 
-/** The blue-to-purple fill for "on" and chosen things (the same colors as [neonOutline]). */
+/** The blue-to-purple fill for "on" and chosen things (Black ICE: cyan to electric blue). */
 @Composable
 @ReadOnlyComposable
-fun newtGradient(): Brush =
-    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))
+fun newtGradient(): Brush = Brush.linearGradient(gradientStops(MaterialTheme.colorScheme, blackIce()))
 
 /** Text and icons on [newtGradient]: near-black in dark mode, white in light mode. */
 @Composable
 @ReadOnlyComposable
 fun onNewtGradient(): Color = onGradient(MaterialTheme.colorScheme.isDark())
 
-internal fun toneColor(tone: NewtTone, scheme: ColorScheme, dark: Boolean): Color = when (tone) {
-    NewtTone.Good -> if (dark) Color(0xFF9ECE6A) else Color(0xFF2D5A0A)
+/** The two ends of [newtGradient]. Black ICE stays in the cyans: its "on" is one clear color. */
+internal fun gradientStops(scheme: ColorScheme, ice: Boolean): List<Color> =
+    if (ice) listOf(scheme.primary, scheme.tertiary) else listOf(scheme.primary, scheme.secondary)
+
+internal fun toneColor(tone: NewtTone, scheme: ColorScheme, dark: Boolean, ice: Boolean = false): Color = when (tone) {
+    NewtTone.Good -> when {
+        ice -> NewtIceColors.green
+        dark -> Color(0xFF9ECE6A)
+        else -> Color(0xFF2D5A0A)
+    }
     NewtTone.Danger -> scheme.error
     NewtTone.Info -> scheme.primary
     NewtTone.Neutral -> scheme.onSurfaceVariant
