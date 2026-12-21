@@ -8,7 +8,12 @@ plugins {
 // Apps add this with testImplementation, so it never ships inside an app.
 android {
     namespace = "io.github.secnewt.test"
-    compileSdk = 37
+    // Compose 1.13 needs 37.1 or later.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 30

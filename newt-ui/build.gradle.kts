@@ -6,7 +6,12 @@ plugins {
 // The Newt look: theme, fonts and shared components. Apps depend on this.
 android {
     namespace = "io.github.secnewt.ui"
-    compileSdk = 37
+    // Compose 1.13 needs 37.1 or later.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         // The lowest any Newt app needs (Newt Phone: Android 11).
