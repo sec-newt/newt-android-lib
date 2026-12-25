@@ -28,6 +28,21 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
+      - name: Kotlin formatting (ktlint)
+        # Only in repos whose .editorconfig has a Kotlin section. Fix locally: ktlint -F <file>
+        env:
+          KTLINT_VERSION: 2.0.0
+          KTLINT_SHA256: 863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5
+        run: |
+          if ! grep -qE '^[[:space:]]*\[[^]]*\bkts?\b' .editorconfig 2>/dev/null; then
+            echo "No Kotlin section in .editorconfig; skipping ktlint."
+            exit 0
+          fi
+          curl -sSfL -o "$RUNNER_TEMP/ktlint" "https://github.com/pinterest/ktlint/releases/download/$KTLINT_VERSION/ktlint"
+          echo "$KTLINT_SHA256  $RUNNER_TEMP/ktlint" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/ktlint"
+          "$RUNNER_TEMP/ktlint" --relative '**/*.kt' '**/*.kts' '!**/build/**'
+
       - name: Gallery screenshots and accessibility tests
         run: ./gradlew --no-daemon recordRoborazziDebug
 

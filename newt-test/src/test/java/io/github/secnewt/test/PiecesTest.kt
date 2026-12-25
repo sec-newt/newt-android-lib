@@ -15,10 +15,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,36 +31,32 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import io.github.secnewt.ui.NewtInfo
-import androidx.compose.ui.test.onAllNodesWithText
-import io.github.secnewt.ui.NewtPromptLine
-import io.github.secnewt.ui.SectionLabel
-import io.github.secnewt.ui.NewtFonts
-import io.github.secnewt.ui.NewtLook
-import io.github.secnewt.ui.NewtLookTheme
-import io.github.secnewt.ui.NewtSettingsCard
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import io.github.secnewt.ui.NewtStepState
-import io.github.secnewt.ui.NewtStep
-import io.github.secnewt.ui.NewtSteps
 import io.github.secnewt.ui.NewtAction
 import io.github.secnewt.ui.NewtActionGrid
-import io.github.secnewt.ui.NewtPrimaryButton
 import io.github.secnewt.ui.NewtButton
-import org.junit.Assert.assertThrows
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.NewtStateChip
-import io.github.secnewt.ui.NewtSummary
-import io.github.secnewt.ui.NewtPickList
 import io.github.secnewt.ui.NewtChoice
+import io.github.secnewt.ui.NewtFonts
+import io.github.secnewt.ui.NewtInfo
 import io.github.secnewt.ui.NewtLockedRow
+import io.github.secnewt.ui.NewtLook
+import io.github.secnewt.ui.NewtLookTheme
+import io.github.secnewt.ui.NewtPickList
+import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtPromptLine
+import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtStateChip
+import io.github.secnewt.ui.NewtStep
+import io.github.secnewt.ui.NewtStepState
+import io.github.secnewt.ui.NewtSteps
+import io.github.secnewt.ui.NewtSummary
 import io.github.secnewt.ui.NewtSwitchRow
 import io.github.secnewt.ui.NewtTheme
+import io.github.secnewt.ui.NewtTone
 import io.github.secnewt.ui.NewtValueRow
+import io.github.secnewt.ui.SectionLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -221,6 +221,7 @@ class PiecesTest {
         show(fontScale = 2f) { Box(Modifier.width(200.dp)) { NewtStateChip("Would silence", NewtTone.Danger) } }
         assertFalse(overflows("Would silence"))
     }
+
     @Test
     fun buttonsAreTallEnough() {
         show {
@@ -270,6 +271,7 @@ class PiecesTest {
         composeRule.onNodeWithText("Turn on").assertIsDisplayed()
         composeRule.onNodeWithText("Never shown").assertDoesNotExist()
     }
+
     @Test
     fun cardHeadingUsesTerminalFontInTerminalLook() {
         composeRule.setContent {
