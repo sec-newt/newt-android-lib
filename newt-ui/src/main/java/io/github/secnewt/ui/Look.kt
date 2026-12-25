@@ -37,8 +37,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -239,7 +239,16 @@ fun NewtPromptLine(host: String, command: String, title: String?, modifier: Modi
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
             .padding(top = 8.dp)
-            .then(if (title != null) Modifier.clearAndSetSemantics { heading(); this.contentDescription = title } else Modifier.clearAndSetSemantics { }),
+            .then(
+                if (title != null) {
+                    Modifier.clearAndSetSemantics {
+                        heading()
+                        this.contentDescription = title
+                    }
+                } else {
+                    Modifier.clearAndSetSemantics { }
+                },
+            ),
     )
 }
 
@@ -285,7 +294,6 @@ private fun renderNewt(context: Context, density: Float): ImageBitmap {
     return bitmap.asImageBitmap()
 }
 
-
 /**
  * Scanlines across the whole screen, a soft darkening at the edges, and the ASCII newt in
  * the middle. It's drawn, not laid out, so screen readers never see it, and its size stays
@@ -330,6 +338,5 @@ fun NewtGadgetBackground(modifier: Modifier = Modifier) {
             },
     )
 }
-
 
 private fun Color.lightness(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue

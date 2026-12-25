@@ -48,6 +48,7 @@ object NewtFonts {
 
 // Tokyo Night on true black. Text and accents stay at or above 7:1 against the background;
 // neon is for outlines and highlights, never behind text you have to read. See NEWT_STYLE.md.
+
 /** The dark color scheme, for apps that build on it (like Newt Home's terminal colors). */
 val NewtNight = darkColorScheme(
     primary = Color(0xFF85ABF8),
@@ -154,6 +155,7 @@ val LocalNewtPalette = staticCompositionLocalOf { NewtPalette.TOKYO }
 fun blackIce(): Boolean = LocalNewtPalette.current == NewtPalette.BLACK_ICE
 
 // Tokyo Night Day, for when the phone is in light mode.
+
 /** The light color scheme. */
 val NewtDay = lightColorScheme(
     primary = Color(0xFF1A43A3),

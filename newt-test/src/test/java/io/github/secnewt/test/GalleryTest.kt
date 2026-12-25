@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -19,48 +22,45 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import io.github.secnewt.ui.CardTitle
-import androidx.compose.foundation.layout.fillMaxWidth
-import io.github.secnewt.ui.NewtStepState
-import io.github.secnewt.ui.NewtStep
-import io.github.secnewt.ui.NewtSteps
 import io.github.secnewt.ui.NewtAction
 import io.github.secnewt.ui.NewtActionGrid
-import io.github.secnewt.ui.NewtPrimaryButton
 import io.github.secnewt.ui.NewtButton
-import io.github.secnewt.ui.newtStripe
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.NewtStateChip
-import io.github.secnewt.ui.NewtSummary
-import io.github.secnewt.ui.NewtPickList
 import io.github.secnewt.ui.NewtChoice
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.Icons
-import io.github.secnewt.ui.NewtValueRow
-import io.github.secnewt.ui.NewtSwitchRow
-import io.github.secnewt.ui.NewtSettingsCard
-import io.github.secnewt.ui.NewtRuleHeading
-import io.github.secnewt.ui.NewtLockedRow
-import io.github.secnewt.ui.NewtInfo
 import io.github.secnewt.ui.NewtFonts
+import io.github.secnewt.ui.NewtInfo
+import io.github.secnewt.ui.NewtLockedRow
 import io.github.secnewt.ui.NewtLook
 import io.github.secnewt.ui.NewtLookTheme
+import io.github.secnewt.ui.NewtPalette
+import io.github.secnewt.ui.NewtPickList
+import io.github.secnewt.ui.NewtPrimaryButton
 import io.github.secnewt.ui.NewtPromptLine
+import io.github.secnewt.ui.NewtRuleHeading
+import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtStateChip
+import io.github.secnewt.ui.NewtStep
+import io.github.secnewt.ui.NewtStepState
+import io.github.secnewt.ui.NewtSteps
+import io.github.secnewt.ui.NewtSummary
+import io.github.secnewt.ui.NewtSwitchRow
+import io.github.secnewt.ui.NewtTheme
+import io.github.secnewt.ui.NewtTone
+import io.github.secnewt.ui.NewtValueRow
 import io.github.secnewt.ui.NewtWeather
 import io.github.secnewt.ui.ScreenHeader
 import io.github.secnewt.ui.SectionHeading
 import io.github.secnewt.ui.SectionLabel
 import io.github.secnewt.ui.StarOutline
 import io.github.secnewt.ui.TabHeader
-import io.github.secnewt.ui.neonFieldColors
-import io.github.secnewt.ui.NewtPalette
-import io.github.secnewt.ui.NewtTheme
 import io.github.secnewt.ui.litOutline
+import io.github.secnewt.ui.neonFieldColors
 import io.github.secnewt.ui.neonOutline
-import androidx.compose.ui.test.junit4.createComposeRule
+import io.github.secnewt.ui.newtStripe
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -191,6 +191,7 @@ class GalleryTest {
 
     @Test
     fun galleryLargeText() = composeRule.newtScreenshot("gallery-200pct", dark = true, fontScale = 2f) { Gallery() }
+
     /** The settings pieces (UI refresh), in reading text. */
     @Composable
     private fun SettingsGallery(transparent: Boolean = false) = Column {
@@ -221,6 +222,7 @@ class GalleryTest {
     fun settingsGalleryTerminalDark() = composeRule.newtScreenshot("settings-gallery-terminal-dark", dark = true) {
         NewtLookTheme(NewtLook.TERMINAL, host = "gallery") { SettingsGallery(transparent = true) }
     }
+
     /** Choices, chips, the summary box and the edge stripe (UI refresh), in reading text. */
     @Composable
     private fun ChoicesGallery(transparent: Boolean = false) = Column {
@@ -229,12 +231,18 @@ class GalleryTest {
                 NewtSummary("Right now", "Favorites ring on silent. Spam is watched, not blocked.")
                 NewtChoice(listOf(true, false), true, label = { if (it) "Watch" else "Block" }, onSelect = {})
                 NewtChoice(
-                    listOf("Off", "Balanced", "Strict"), "Balanced", label = { it }, onSelect = {},
+                    listOf("Off", "Balanced", "Strict"),
+                    "Balanced",
+                    label = { it },
+                    onSelect = {},
                     explanation = "Suspicious numbers are silenced. Your contacts always ring.",
                 )
                 NewtPickList(
-                    listOf("Quiet note", "Like a text", "Don't notify"), "Quiet note", label = { it },
-                    hint = { if (it == "Quiet note") "\"Becca loved your message\"" else null }, onSelect = {},
+                    listOf("Quiet note", "Like a text", "Don't notify"),
+                    "Quiet note",
+                    label = { it },
+                    hint = { if (it == "Quiet note") "\"Becca loved your message\"" else null },
+                    onSelect = {},
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     NewtStateChip("Ring", NewtTone.Good)
@@ -265,6 +273,7 @@ class GalleryTest {
     fun choicesGalleryTerminalDark() = composeRule.newtScreenshot("choices-gallery-terminal-dark", dark = true) {
         NewtLookTheme(NewtLook.TERMINAL, host = "gallery") { ChoicesGallery(transparent = true) }
     }
+
     /** Worded buttons, the action grid and first-run steps (UI refresh), in reading text. */
     @Composable
     private fun ActionsGallery(transparent: Boolean = false) = Column {
