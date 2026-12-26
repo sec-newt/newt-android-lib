@@ -58,5 +58,4 @@ class TonesTest {
             assertTrue("$name is ${style.fontSize}", style.fontSize.value >= 16f)
         }
     }
-
 }

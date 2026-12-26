@@ -2,18 +2,18 @@ package io.github.secnewt.test
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.layout.LayoutInfo
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
@@ -59,7 +59,7 @@ fun ComposeContentTestRule.newtScreenshot(
     onRoot().checkRoboAccessibility(
         RoborazziATFAccessibilityCheckOptions(
             failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
-        )
+        ),
     )
     // Sizes are only meaningful at the phone's default font size.
     if (minTextSp != null && fontScale == 1f) assertTextAtLeast(minTextSp)
